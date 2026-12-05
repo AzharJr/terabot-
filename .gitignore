@@ -9,3 +9,4 @@ index.lama.html
 patch*.py
 *.bak
 index.sebelum-*.html
+app.sebelum-*.py
