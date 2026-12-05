@@ -502,6 +502,12 @@ def seg():
                     headers={k: v for k, v in up.headers.items() if k.lower() in keep})
 
 
+@app.get("/docs")
+def docs():
+    from flask import send_from_directory
+    return send_from_directory(os.path.dirname(os.path.abspath(__file__)), "api-docs.html")
+
+
 @app.errorhandler(requests.exceptions.RequestException)
 def upstream_err(e):
     log.info("upstream error: %s", type(e).__name__)
