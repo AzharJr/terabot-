@@ -1,0 +1,11 @@
+.env
+__pycache__/
+*.pyc
+venv/
+app.v*.py
+app.lama.py
+app.final-*.py
+index.lama.html
+patch*.py
+*.bak
+index.sebelum-*.html

@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TeraBox Viewer</title>
+<style>
+:root{--bg:#fbf8ff;--surface:#f3edfb;--card:#ebe4f6;--tonal:#e6dcff;--line:#dcd2ea;--fg:#1d1b20;--mut:#6b6577;--acc:#6750a4;--on-acc:#fff;--err:#b3261e;
+--p1:#d3f0df;--p2:#ffe0d3;--p3:#d6e6ff;--p4:#f0daff;--r-lg:24px;--r-sm:16px;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#141218;--surface:#1d1b20;--card:#2b2930;--tonal:#4a4458;--line:#3a3740;--fg:#e6e0e9;--mut:#b4adbd;--acc:#d0bcff;--on-acc:#381e72;--err:#ffb4ab;
+--p1:#263f33;--p2:#4a3329;--p3:#27384f;--p4:#3d2f4e;color-scheme:dark}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 "Avenir Next","Segoe UI",system-ui,sans-serif;min-height:100vh}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:1100px;margin:0 auto;padding:0 20px}
+header{padding:48px 0 28px}
+h1{margin:0 0 6px;font-size:clamp(30px,6vw,52px);line-height:1.05;letter-spacing:-.02em;font-weight:800}
+.sub{margin:0 0 26px;color:var(--mut);max-width:46ch}
+form{display:grid;grid-template-columns:1fr auto;gap:10px}
+.field{display:flex;flex-direction:column;gap:4px}
+.field label{font-size:13px;color:var(--mut)}
+input{width:100%;padding:13px 14px;border-radius:var(--r-sm);border:2px solid transparent;background:var(--card);color:var(--fg);font:inherit}
+input:focus{outline:0;border-color:var(--acc)}
+input::placeholder{color:var(--mut);opacity:.8}
+.row{display:grid;grid-template-columns:1fr 200px;gap:10px;grid-column:1/-1}
+button,.btn{padding:13px 24px;border:0;border-radius:999px;background:var(--acc);color:var(--on-acc);font:inherit;font-weight:700;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+button:hover,.btn:hover{filter:brightness(1.08)}
+form button{grid-column:1/-1}
+#bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-height:34px;margin:6px 0 14px;font-size:15px}
+#bar button{background:none;color:var(--mut);padding:4px 6px;font-weight:600;border-radius:6px}
+#bar button:hover{color:var(--fg);background:var(--card);filter:none}
+#bar button:last-child{color:var(--fg)}
+#bar i{color:var(--line);font-style:normal}
+#msg{min-height:24px;margin:0 0 10px;color:var(--mut)}
+#msg.err{color:var(--err)}
+#folders{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+#folders button{background:var(--tonal);color:var(--fg);font-weight:600;padding:9px 18px}
+#folders button:hover{filter:brightness(.96)}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:22px 16px;padding-bottom:60px}
+.file{all:unset;cursor:pointer;display:block;border-radius:var(--r-lg)}
+.file:focus-visible{outline:3px solid var(--acc);outline-offset:4px}
+.thumb{position:relative;aspect-ratio:16/10;border-radius:var(--r-lg);overflow:hidden;background:var(--p1);display:grid;place-items:center;font-size:42px}
+.file:nth-child(4n+2) .thumb{background:var(--p2)}.file:nth-child(4n+3) .thumb{background:var(--p3)}.file:nth-child(4n) .thumb{background:var(--p4)}
+.thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.play{position:absolute;right:12px;bottom:12px;width:42px;height:42px;border-radius:50%;background:var(--acc);color:var(--on-acc);display:grid;place-items:center;font-size:15px;padding-left:3px}
+.file:hover .thumb{box-shadow:0 0 0 3px var(--acc)}
+.name{margin:9px 2px 0;font-weight:600;font-size:15px;line-height:1.3;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:break-word}
+.size{margin:2px 2px 0;color:var(--mut);font-size:13px}
+.skel{aspect-ratio:16/10;border-radius:var(--r-lg);background:var(--card);animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.45}}
+dialog{border:0;border-radius:28px;overflow:hidden;padding:0;width:min(920px,94vw);background:var(--bg);color:var(--fg)}
+dialog[open]{animation:pop .18s ease-out}
+@keyframes pop{from{transform:scale(.97);opacity:0}}
+dialog::backdrop{background:rgba(29,27,32,.55);backdrop-filter:blur(4px)}
+.dhead{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;border-bottom:0}
+.dhead h2{margin:0;font-size:16px;word-break:break-word}
+.dhead button{background:var(--tonal);color:var(--fg);padding:8px 18px}
+#media{background:#000}
+#media video,#media img{display:block;width:100%;max-height:68vh;object-fit:contain}
+.dfoot{padding:14px 18px;display:flex;flex-wrap:wrap;align-items:center;gap:14px}
+#note{margin:0;color:var(--mut);font-size:14px;flex:1 1 220px}
+#note.err{color:var(--err)}
+.nav{display:flex;align-items:center;gap:8px}.nav button{background:var(--tonal);color:var(--fg);padding:10px 18px}.nav button:disabled{opacity:.4;cursor:default;filter:none}#pos{color:var(--mut);font-size:14px;min-width:54px;text-align:center}
+@media (max-width:560px){header{padding-top:32px}.row{grid-template-columns:1fr}#grid{grid-template-columns:repeat(2,1fr);gap:18px 12px}}
+@media (prefers-reduced-motion:reduce){.skel,dialog[open]{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>TeraBox Viewer</h1>
+    <p class="sub">Tempel link berbagi TeraBox untuk melihat isinya, memutar video, atau mengunduh file.</p>
+    <form id="f">
+      <div class="field">
+        <label for="url">Link TeraBox</label>
+        <input id="url" placeholder="https://1024terabox.com/s/1xxxx" required autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="pwd">Kata sandi (jika ada)</label>
+        <input id="pwd" placeholder="Kosongkan jika tidak ada" autocomplete="off">
+      </div>
+      <button type="submit">Buka link</button>
+    </form>
+  </header>
+  <nav id="bar" aria-label="Lokasi folder"></nav>
+  <p id="msg" role="status"></p>
+  <div id="folders"></div>
+  <main id="grid"></main>
+</div>
+
+<dialog id="dlg" aria-labelledby="dtitle">
+  <div class="dhead"><h2 id="dtitle"></h2><button id="close" type="button">Tutup</button></div>
+  <div id="media"></div>
+  <div class="dfoot"><div class="nav"><button id="prev" type="button">‹ Kembali</button><span id="pos"></span><button id="next" type="button">Next ›</button></div><p id="note"></p><a id="dl" class="btn" href="#">Unduh file</a></div>
+</dialog>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/hls.js/1.5.17/hls.min.js"></script>
+<script>
+const $ = s => document.querySelector(s);
+const enc = encodeURIComponent;
+let shareUrl = '', pwd = '', dir = '', hls = null, items = [], cur = -1;
+
+const fmt = n => {
+  if (!n) return '';
+  const u = ['B', 'KB', 'MB', 'GB'];
+  let i = 0;
+  while (n >= 1024 && i < 3) { n /= 1024; i++; }
+  return n.toFixed(i ? 1 : 0) + ' ' + u[i];
+};
+const q = () => `url=${enc(shareUrl)}` + (pwd ? `&pwd=${enc(pwd)}` : '');
+const isZip = n => /\.(zip|rar|7z|tar|gz)$/i.test(n || '');
+const el = (tag, cls, text) => {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined) e.textContent = text;
+  return e;
+};
+const say = (t, err) => { const m = $('#msg'); m.textContent = t; m.className = err ? 'err' : ''; };
+
+$('#f').addEventListener('submit', e => {
+  e.preventDefault();
+  shareUrl = $('#url').value.trim();
+  pwd = $('#pwd').value.trim();
+  if (shareUrl) load('');
+});
+
+function crumbs() {
+  const bar = $('#bar');
+  bar.replaceChildren();
+  if (!shareUrl) return;
+  const add = (label, path) => {
+    if (bar.children.length) bar.append(el('i', '', '/'));
+    const b = el('button', '', label);
+    b.type = 'button';
+    b.onclick = () => load(path);
+    bar.append(b);
+  };
+  add('Awal', '');
+  let p = '';
+  dir.split('/').filter(Boolean).forEach(seg => { p += '/' + seg; add(seg, p); });
+}
+
+async function load(d) {
+  dir = d;
+  crumbs();
+  $('#folders').replaceChildren();
+  const grid = $('#grid');
+  grid.replaceChildren(...Array.from({ length: 8 }, () => el('div', 'skel')));
+  say('Memuat isi folder...');
+  try {
+    const r = await fetch(`/api?${q()}` + (d ? `&dir=${enc(d)}` : ''));
+    const j = await r.json();
+    grid.replaceChildren();
+    if (j.status !== 'success') { say(j.message || 'Gagal memuat. Periksa link dan kata sandi.', true); return; }
+    say(j.count ? '' : 'Folder ini kosong.');
+    const list = j.files.sort((a, b) => a.filename.localeCompare(b.filename, undefined, { numeric: true }));
+    list.filter(f => f.is_dir).forEach(f => {
+      const b = el('button', '', '📁 ' + f.filename);
+      b.type = 'button';
+      b.onclick = () => load(f.path);
+      $('#folders').append(b);
+    });
+    const files = list.filter(f => !f.is_dir);
+    items = files.filter(f => [1, 3].includes(Number(f.category)));
+    files.forEach(f => grid.append(card(f)));
+  } catch (err) {
+    grid.replaceChildren();
+    say('Tidak bisa terhubung ke server: ' + err.message, true);
+  }
+}
+
+function card(f) {
+  const c = el('button', 'file');
+  c.type = 'button';
+  const cat = Number(f.category);
+  const t = el('div', 'thumb');
+  t.append(el('span', '', cat === 1 ? '🎬' : cat === 3 ? '🖼️' : isZip(f.filename) ? '🗜️' : '📄'));
+  if (f.thumbnail) {
+    const i = el('img');
+    i.src = f.thumbnail;
+    i.alt = '';
+    i.loading = 'lazy';
+    i.onerror = () => i.remove();
+    t.append(i);
+  }
+  if (cat === 1) t.append(el('span', 'play', '▶'));
+  c.append(t, el('div', 'name', f.filename), el('div', 'size', fmt(f.size)));
+  c.onclick = () => openFile(f);
+  return c;
+}
+
+function playHls(video, f, note) {
+  const src = `/stream?${q()}&fid=${f.fs_id}`;
+  const fail = m => { note.textContent = m; note.className = 'err'; };
+  note.textContent = 'Menyiapkan video. Ini bisa memakan beberapa detik.';
+  if (window.Hls && Hls.isSupported()) {
+    hls = new Hls({ manifestLoadingTimeOut: 45000, manifestLoadingMaxRetry: 2, fragLoadingMaxRetry: 4 });
+    hls.loadSource(src);
+    hls.attachMedia(video);
+    hls.on(Hls.Events.MANIFEST_PARSED, () => { note.textContent = ''; video.play().catch(() => {}); });
+    hls.on(Hls.Events.ERROR, (_, d) => { if (d.fatal) fail('Video gagal diputar (' + d.details + '). Coba buka ulang.'); });
+  } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
+    video.src = src;
+    video.onloadeddata = () => { note.textContent = ''; };
+    video.onerror = () => fail('Video gagal diputar. Coba buka ulang.');
+  } else {
+    fail('Browser ini tidak mendukung pemutaran video HLS.');
+  }
+}
+
+function openFile(f) {
+  if (hls) { hls.destroy(); hls = null; }
+  cur = items.indexOf(f);
+  updNav();
+  const media = $('#media'), note = $('#note');
+  media.style.minHeight = media.offsetHeight + 'px';
+  media.replaceChildren();
+  const free = () => { media.style.minHeight = ''; };
+  setTimeout(free, 20000);
+  note.className = '';
+  note.textContent = '';
+  $('#dtitle').textContent = f.filename;
+  const u = `/dl?${q()}&fid=${f.fs_id}`;
+  const dl = $('#dl');
+  dl.href = u;
+  dl.download = f.filename;
+  dl.textContent = 'Unduh ' + (f.size ? '(' + fmt(f.size) + ')' : 'file');
+  const cat = Number(f.category);
+  if (cat === 1) {
+    const v = el('video');
+    v.controls = true;
+    v.playsInline = true;
+    v.onended = () => go(1);
+    v.addEventListener('loadeddata', free);
+    media.append(v);
+    playHls(v, f, note);
+  } else if (cat === 3) {
+    const i = el('img');
+    i.alt = f.filename;
+    i.onload = free;
+    i.src = u;
+    i.onerror = () => { if (f.thumbnail && i.src !== f.thumbnail) i.src = f.thumbnail; };
+    media.append(i);
+  } else {
+    free();
+    note.textContent = 'File jenis ini tidak bisa dilihat di sini. Gunakan tombol unduh.';
+  }
+  if (!$('#dlg').open) $('#dlg').showModal();
+}
+
+function updNav() {
+  const on = cur >= 0;
+  document.querySelector('.nav').style.display = on ? 'flex' : 'none';
+  if (!on) return;
+  $('#prev').disabled = cur === 0;
+  $('#next').disabled = cur === items.length - 1;
+  $('#pos').textContent = (cur + 1) + ' / ' + items.length;
+}
+function go(s) {
+  const n = cur + s;
+  if (n >= 0 && n < items.length) openFile(items[n]);
+}
+$('#prev').onclick = () => go(-1);
+$('#next').onclick = () => go(1);
+document.addEventListener('keydown', e => {
+  if (!$('#dlg').open || e.target.tagName === 'VIDEO') return;
+  if (e.key === 'ArrowLeft') go(-1);
+  if (e.key === 'ArrowRight') go(1);
+});
+const dlg = $('#dlg');
+$('#close').onclick = () => dlg.close();
+dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+dlg.addEventListener('close', () => {
+  if (hls) { hls.destroy(); hls = null; }
+  $('#media').replaceChildren();
+});
+</script>
+</body>
+</html>
