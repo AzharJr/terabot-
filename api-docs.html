@@ -43,11 +43,13 @@
   </div>
 
   <div class="card">
-    <strong>Atur alamat server</strong>
-    <label for="base">Alamat dasar (contoh di jaringan rumah)</label>
+    <strong>Atur contoh</strong>
+    <label for="base">Alamat server (contoh di jaringan rumah)</label>
     <div class="row"><input id="base" value="http://IP-SERVER:5001" spellcheck="false"></div>
     <label for="share">Link berbagi TeraBox (contoh)</label>
     <div class="row"><input id="share" value="https://terabox.com/s/CONTOH_KODE" spellcheck="false"></div>
+    <label for="fid">fid file (didapat dari hasil /api)</label>
+    <div class="row"><input id="fid" value="FID_DARI_HASIL_API" spellcheck="false"></div>
     <label for="pwd">Password link (kosongkan jika tidak ada)</label>
     <div class="row"><input id="pwd" value="" spellcheck="false"></div>
     <p class="muted" style="font-size:.85rem">Isian ini hanya dipakai di halaman ini untuk membuat contoh perintah. Tidak dikirim ke mana pun.</p>
@@ -69,8 +71,10 @@
     <p>Melihat isi link berbagi (daftar file dan folder).</p>
     <table>
       <tr><th>Parameter</th><th>Keterangan</th></tr>
-      <tr><td><code>url</code></td><td>Link berbagi TeraBox.</td></tr>
+      <tr><td><code>url</code></td><td>Link berbagi TeraBox. Bisa diganti <code>surl</code> (kode link).</td></tr>
       <tr><td><code>pwd</code></td><td>Opsional. Password link jika link dikunci.</td></tr>
+      <tr><td><code>dir</code></td><td>Opsional. Folder yang mau dibuka.</td></tr>
+      <tr><td><code>jsToken</code></td><td>Opsional. Token manual jika pengambilan otomatis gagal.</td></tr>
     </table>
     <pre id="c-api"></pre>
     <div class="row"><button data-copy="c-api">Salin</button><a class="btn" id="o-api" target="_blank" rel="noopener">Buka</a></div>
@@ -80,6 +84,13 @@
   <div class="card">
     <span class="badge">GET</span><span class="path">/dl</span>
     <p>Mengunduh file dari link berbagi.</p>
+    <table>
+      <tr><th>Parameter</th><th>Keterangan</th></tr>
+      <tr><td><code>url</code> atau <code>surl</code></td><td>Link berbagi atau kode link.</td></tr>
+      <tr><td><code>fid</code></td><td>ID file, didapat dari hasil <code>/api</code>.</td></tr>
+      <tr><td><code>pwd</code>, <code>jsToken</code></td><td>Opsional, sama seperti di <code>/api</code>.</td></tr>
+      <tr><td><code>mode=link</code></td><td>Opsional. Mengaktifkan mode tautan.</td></tr>
+    </table>
     <pre id="c-dl"></pre>
     <div class="row"><button data-copy="c-dl">Salin</button></div>
   </div>
@@ -87,13 +98,22 @@
   <div class="card">
     <span class="badge">GET</span><span class="path">/stream</span>
     <p>Memutar video lewat HLS. Hasilnya berupa daftar putar (.m3u8) yang bisa dibuka di pemutar HLS.</p>
+    <table>
+      <tr><th>Parameter</th><th>Keterangan</th></tr>
+      <tr><td><code>url</code> atau <code>surl</code></td><td>Link berbagi atau kode link.</td></tr>
+      <tr><td><code>fid</code></td><td>ID file video.</td></tr>
+      <tr><td><code>pwd</code>, <code>jsToken</code></td><td>Opsional, sama seperti di <code>/api</code>.</td></tr>
+      <tr><td><code>type</code></td><td>Opsional. Jenis atau kualitas aliran.</td></tr>
+      <tr><td><code>fill=0</code></td><td>Opsional. Mematikan pengisian segmen otomatis (bawaan: aktif).</td></tr>
+      <tr><td><code>debug</code></td><td>Opsional. Menampilkan informasi untuk pengecekan masalah.</td></tr>
+    </table>
     <pre id="c-stream"></pre>
     <div class="row"><button data-copy="c-stream">Salin</button></div>
   </div>
 
   <div class="card">
     <span class="badge">GET</span><span class="path">/seg</span>
-    <p>Dipakai internal oleh <code>/stream</code> untuk mengambil potongan video (segmen). Biasanya tidak dipanggil langsung.</p>
+    <p>Dipakai internal oleh <code>/stream</code> untuk mengambil potongan video (segmen) lewat parameter <code>u</code>. Biasanya tidak dipanggil langsung.</p>
   </div>
 
   <div class="card">
@@ -134,12 +154,15 @@
   function build(){
     var base = $('base').value.trim().replace(/\/+$/,'');
     var share = $('share').value.trim();
+    var fid = $('fid').value.trim();
     var pwd = $('pwd').value.trim();
-    var q = 'url=' + encodeURIComponent(share) + (pwd ? '&pwd=' + encodeURIComponent(pwd) : '');
+    var p = '&pwd=' + encodeURIComponent(pwd);
+    var q = 'url=' + encodeURIComponent(share) + (pwd ? p : '');
+    var qf = q + '&fid=' + encodeURIComponent(fid);
     var health = base + '/health';
     var api = base + '/api?' + q;
-    var dl = base + '/dl?' + q;
-    var stream = base + '/stream?' + q;
+    var dl = base + '/dl?' + qf;
+    var stream = base + '/stream?' + qf;
 
     $('c-health').textContent = 'curl "' + health + '"';
     $('c-api').textContent = 'curl "' + api + '"';
@@ -154,11 +177,12 @@
       "console.log(data);";
     $('c-py').textContent =
       "import requests\n\n" +
-      "r = requests.get(\"" + base + "/api\", params={\"url\": \"" + share + "\"" + (pwd ? ", \"pwd\": \"" + pwd + "\"" : "") + "}, timeout=30)\n" +
+      "params = {\"url\": \"" + share + "\"" + (pwd ? ", \"pwd\": \"" + pwd + "\"" : "") + "}\n" +
+      "r = requests.get(\"" + base + "/api\", params=params, timeout=30)\n" +
       "print(r.status_code)\n" +
       "print(r.json())";
   }
-  ['base','share','pwd'].forEach(function(id){$(id).addEventListener('input', build)});
+  ['base','share','fid','pwd'].forEach(function(id){$(id).addEventListener('input', build)});
   document.addEventListener('click', function(e){
     var id = e.target && e.target.getAttribute && e.target.getAttribute('data-copy');
     if(!id) return;
