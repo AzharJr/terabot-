@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TeraBox API - Dokumentasi</title>
+<style>
+  :root{--bg:#0f1117;--card:#181b24;--line:#2a2f3d;--text:#e6e8ee;--muted:#9aa3b5;--accent:#6ea8fe;--ok:#4cc38a;--warn:#f5b94c}
+  @media (prefers-color-scheme: light){
+    :root{--bg:#f6f7fa;--card:#fff;--line:#dde1ea;--text:#1b1f2a;--muted:#5d667a;--accent:#1f6feb;--ok:#1a9a5b;--warn:#b7791f}
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+  .wrap{max-width:860px;margin:0 auto;padding:24px 16px 64px}
+  h1{margin:0 0 4px;font-size:1.7rem}
+  h2{margin:32px 0 8px;font-size:1.2rem}
+  p{margin:8px 0}
+  .muted{color:var(--muted)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin:14px 0}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  input{flex:1;min-width:200px;padding:10px 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:inherit}
+  label{display:block;font-size:.85rem;color:var(--muted);margin:10px 0 4px}
+  code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.88rem}
+  pre{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:12px;overflow:auto;margin:8px 0;white-space:pre-wrap;word-break:break-all}
+  .badge{display:inline-block;padding:2px 8px;border-radius:6px;font-size:.78rem;font-weight:700;background:var(--ok);color:#fff;margin-right:8px;vertical-align:middle}
+  .path{font-weight:700;font-size:1.05rem}
+  button,a.btn{cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--text);padding:7px 12px;border-radius:8px;font:inherit;font-size:.85rem;text-decoration:none}
+  button:hover,a.btn:hover{border-color:var(--accent);color:var(--accent)}
+  table{width:100%;border-collapse:collapse;margin:8px 0;font-size:.92rem}
+  th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{color:var(--muted);font-weight:600}
+  .note{border-left:3px solid var(--warn);padding:8px 12px;background:var(--card);border-radius:0 8px 8px 0;margin:14px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>TeraBox API</h1>
+  <p class="muted">Dokumentasi endpoint dan contoh pemakaian. Proyek ini hanya untuk tujuan edukasi.</p>
+
+  <div class="note">
+    Gunakan hanya untuk file milikmu sendiri atau tautan yang dibagikan kepadamu secara sah.
+    Proyek ini tidak berafiliasi dengan TeraBox.
+  </div>
+
+  <div class="card">
+    <strong>Atur alamat server</strong>
+    <label for="base">Alamat dasar (contoh di jaringan rumah)</label>
+    <div class="row"><input id="base" value="http://IP-SERVER:5001" spellcheck="false"></div>
+    <label for="share">Link berbagi TeraBox (contoh)</label>
+    <div class="row"><input id="share" value="https://terabox.com/s/CONTOH_KODE" spellcheck="false"></div>
+    <label for="pwd">Password link (kosongkan jika tidak ada)</label>
+    <div class="row"><input id="pwd" value="" spellcheck="false"></div>
+    <p class="muted" style="font-size:.85rem">Isian ini hanya dipakai di halaman ini untuk membuat contoh perintah. Tidak dikirim ke mana pun.</p>
+  </div>
+
+  <h2>Endpoint</h2>
+
+  <div class="card">
+    <span class="badge">GET</span><span class="path">/health</span>
+    <p>Cek apakah server hidup dan cookie sudah terbaca.</p>
+    <pre id="c-health"></pre>
+    <div class="row"><button data-copy="c-health">Salin</button><a class="btn" id="o-health" target="_blank" rel="noopener">Buka</a></div>
+    <p class="muted">Contoh hasil:</p>
+    <pre>{"cookie_loaded": true, "status": "ok"}</pre>
+  </div>
+
+  <div class="card">
+    <span class="badge">GET</span><span class="path">/api</span>
+    <p>Melihat isi link berbagi (daftar file dan folder).</p>
+    <table>
+      <tr><th>Parameter</th><th>Keterangan</th></tr>
+      <tr><td><code>url</code></td><td>Link berbagi TeraBox.</td></tr>
+      <tr><td><code>pwd</code></td><td>Opsional. Password link jika link dikunci.</td></tr>
+    </table>
+    <pre id="c-api"></pre>
+    <div class="row"><button data-copy="c-api">Salin</button><a class="btn" id="o-api" target="_blank" rel="noopener">Buka</a></div>
+    <p class="muted">Jika link butuh password, server menjawab kode 403 dengan <code>requires_password: true</code>. Ulangi dengan menambahkan <code>pwd</code>.</p>
+  </div>
+
+  <div class="card">
+    <span class="badge">GET</span><span class="path">/dl</span>
+    <p>Mengunduh file dari link berbagi.</p>
+    <pre id="c-dl"></pre>
+    <div class="row"><button data-copy="c-dl">Salin</button></div>
+  </div>
+
+  <div class="card">
+    <span class="badge">GET</span><span class="path">/stream</span>
+    <p>Memutar video lewat HLS. Hasilnya berupa daftar putar (.m3u8) yang bisa dibuka di pemutar HLS.</p>
+    <pre id="c-stream"></pre>
+    <div class="row"><button data-copy="c-stream">Salin</button></div>
+  </div>
+
+  <div class="card">
+    <span class="badge">GET</span><span class="path">/seg</span>
+    <p>Dipakai internal oleh <code>/stream</code> untuk mengambil potongan video (segmen). Biasanya tidak dipanggil langsung.</p>
+  </div>
+
+  <div class="card">
+    <span class="badge">GET</span><span class="path">/</span>
+    <p>Halaman web utama (antarmuka untuk menempel link dan melihat isinya).</p>
+  </div>
+
+  <h2>Contoh dari kode</h2>
+  <div class="card">
+    <p><strong>JavaScript</strong></p>
+    <pre id="c-js"></pre>
+    <div class="row"><button data-copy="c-js">Salin</button></div>
+    <p style="margin-top:16px"><strong>Python</strong></p>
+    <pre id="c-py"></pre>
+    <div class="row"><button data-copy="c-py">Salin</button></div>
+  </div>
+
+  <h2>Kode status</h2>
+  <div class="card">
+    <table>
+      <tr><th>Kode</th><th>Arti</th></tr>
+      <tr><td>200</td><td>Berhasil.</td></tr>
+      <tr><td>403</td><td>Link butuh password. Tambahkan <code>pwd</code>.</td></tr>
+      <tr><td>404</td><td>Endpoint tidak ada.</td></tr>
+      <tr><td>504</td><td>TeraBox lambat atau gagal menjawab. Coba lagi.</td></tr>
+    </table>
+  </div>
+
+  <div class="note">
+    <strong>Keamanan:</strong> server memakai cookie akun TeraBox milikmu. Jangan membuka servernya ke internet tanpa
+    perlindungan (misalnya Tailscale atau Cloudflare Access), dan jangan pernah membagikan file <code>.env</code>.
+  </div>
+</div>
+
+<script>
+(function(){
+  var $ = function(id){return document.getElementById(id)};
+  function build(){
+    var base = $('base').value.trim().replace(/\/+$/,'');
+    var share = $('share').value.trim();
+    var pwd = $('pwd').value.trim();
+    var q = 'url=' + encodeURIComponent(share) + (pwd ? '&pwd=' + encodeURIComponent(pwd) : '');
+    var health = base + '/health';
+    var api = base + '/api?' + q;
+    var dl = base + '/dl?' + q;
+    var stream = base + '/stream?' + q;
+
+    $('c-health').textContent = 'curl "' + health + '"';
+    $('c-api').textContent = 'curl "' + api + '"';
+    $('c-dl').textContent = 'curl -L -O "' + dl + '"';
+    $('c-stream').textContent = stream;
+    $('o-health').href = health;
+    $('o-api').href = api;
+
+    $('c-js').textContent =
+      "const res = await fetch(\"" + api + "\");\n" +
+      "const data = await res.json();\n" +
+      "console.log(data);";
+    $('c-py').textContent =
+      "import requests\n\n" +
+      "r = requests.get(\"" + base + "/api\", params={\"url\": \"" + share + "\"" + (pwd ? ", \"pwd\": \"" + pwd + "\"" : "") + "}, timeout=30)\n" +
+      "print(r.status_code)\n" +
+      "print(r.json())";
+  }
+  ['base','share','pwd'].forEach(function(id){$(id).addEventListener('input', build)});
+  document.addEventListener('click', function(e){
+    var id = e.target && e.target.getAttribute && e.target.getAttribute('data-copy');
+    if(!id) return;
+    var text = $(id).textContent;
+    var done = function(){var old = e.target.textContent; e.target.textContent = 'Tersalin'; setTimeout(function(){e.target.textContent = old}, 1200)};
+    if(navigator.clipboard){navigator.clipboard.writeText(text).then(done)}
+    else{var t=document.createElement('textarea');t.value=text;document.body.appendChild(t);t.select();document.execCommand('copy');t.remove();done()}
+  });
+  build();
+})();
+</script>
+</body>
+</html>
